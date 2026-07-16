@@ -79,3 +79,7 @@ h2 {
 .activity-name {
   font-weight: 600;
 }
+
+.activity.selected {
+  border: 3px solid white;
+}
