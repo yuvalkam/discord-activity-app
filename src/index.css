@@ -1,5 +1,8 @@
 body {
+
+  /* max height screen*/
   min-height: 100vh;
+  /* default margin and padding on site */
   margin: 0;
   padding: 2rem;
 
@@ -14,6 +17,7 @@ body {
 }
 
 main {
+  /* max width 38rem and margin auto  is for save the space */
   max-width: 38rem;
   margin: auto;
 }
@@ -55,15 +59,16 @@ h2 {
   border-radius: 12px;
 
   font-size: 1.4rem;
-
+  /* cursor is for indicating interactive elements */
   cursor: pointer;
   transition:
     transform 0.2s ease,
     background-color 0.2s ease;
 }
-
+/* hover is for when the user hovers over the element he is changed */
 .activity:hover {
   background-color: #9b95eb;
+  /* transform is for moving the element up by 4px */
   transform: translateY(-4px);
 }
 
