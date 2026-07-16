@@ -18,3 +18,29 @@ activityButtons.forEach((button) => {
     console.log(selectedActivity);
   });
 });
+
+const startButton = document.querySelector('#start-activity');
+const activityStatus = document.querySelector('#activity-status');
+let stopButton : Element | null = null
+let isRunning = false;
+
+startButton?.addEventListener('click', () => {
+  if (stopButton == startButton && isRunning) {
+    console.log(`Stopping activity: ${selectedActivity}`);
+    isRunning = false;
+    startButton.textContent = 'Start Activity';
+    activityStatus!.textContent = 'No activity is running';
+  }
+  else if (selectedActivity) {
+    console.log(`Starting activity: ${selectedActivity}`);
+    isRunning = true;
+    startButton.textContent = 'Stop Activity';
+    activityStatus!.textContent = `Currently running: ${selectedActivity}`;
+    
+    // Here you can add the logic to start the selected activity
+  } 
+  else {
+    console.log('No activity selected.');
+  }
+  stopButton = startButton;
+});

@@ -88,7 +88,8 @@ h2 {
 #start-box {
   display: flex;
   justify-content: center;
-  margin-top: 2rem;
+  align-items: center;
+  margin-top: -2.5rem;
 }
 
 #start-activity {
@@ -105,4 +106,10 @@ h2 {
 
 #start-activity:hover {
   background-color: #0d5b10;
+}
+
+#activity-status {
+  text-align: center;
+  margin-top: 3rem;
+  font-size: 1.2rem;
 }
