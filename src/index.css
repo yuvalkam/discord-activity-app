@@ -83,3 +83,26 @@ h2 {
 .activity.selected {
   border: 3px solid white;
 }
+
+
+#start-box {
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+#start-activity {
+  margin-top: 2rem;
+  padding: 1rem 2rem;
+  font-size: 1.2rem; 
+  background-color: #000000;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+#start-activity:hover {
+  background-color: #0d5b10;
+}
