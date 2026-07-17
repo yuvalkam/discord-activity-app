@@ -8,6 +8,16 @@ declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
 const clientId = '1527710506343731382';
 
+const mainWindow = new BrowserWindow({
+  height: 600,
+  width: 800,
+  webPreferences: {
+    preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
+    sandbox: false,
+    contextIsolation: true,
+    nodeIntegration: false,
+  },
+});
 
 const discordClient = new RPC.Client({
   transport: 'ipc',
@@ -24,6 +34,19 @@ ipcMain.on('start-discord-activity', (_event, activityData) => {
   console.log('Received activity data:', activityData);
 });
 
+ipcMain.on('stop-discord-activity', () => {
+  discordClient.clearActivity();
+  console.log('Stopped Discord activity');
+});
+
+ipcMain.on('stop-discord-activity', async () => {
+  try {
+    await discordClient.clearActivity();
+    console.log('Discord activity cleared');
+  } catch (error) {
+    console.error('Failed to clear Discord activity:', error);
+  }
+});
 
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.

@@ -10,4 +10,8 @@ contextBridge.exposeInMainWorld('discordActivity', {
   start: (activityData: ActivityData) => {
     ipcRenderer.send('start-discord-activity', activityData);
   },
+
+  stop: () => {
+    ipcRenderer.send('stop-discord-activity');
+  },
 });

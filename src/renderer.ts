@@ -35,6 +35,7 @@ startButton?.addEventListener('click', () => {
     isRunning = false;
     startButton.textContent = 'Start Activity';
     activityStatus!.textContent = 'No activity is running';
+    window.discordActivity.stop();
   }
   else if (selectedActivity) {
     const details = activityDetails?.value.trim();

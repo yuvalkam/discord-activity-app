@@ -8,5 +8,6 @@ interface ActivityData {
 interface Window {
   discordActivity: {
     start: (activityData: ActivityData) => void;
+    stop: () => void;
   };
 }
