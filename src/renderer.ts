@@ -43,4 +43,36 @@ startButton?.addEventListener('click', () => {
     console.log('No activity selected.');
   }
   stopButton = startButton;
+
+const activityTimer = document.querySelector('#activity-timer');
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+let seconds = 0;
+let minutes = 0;
+let hours = 0;
+if(isRunning) {
+  timerInterval = setInterval(() => {
+        seconds++;
+        if (seconds >= 60) {
+          minutes++;
+          seconds = 0;
+        }
+        if (minutes >= 60) {
+          hours++;
+          minutes = 0;
+        }
+        if (!isRunning) {
+          return;
+        }
+        activityTimer!.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }, 1000);
+}
+else if (!isRunning) {
+  activityTimer!.textContent = '00:00:00';
+  timerInterval && clearInterval(timerInterval);
+}
 });
+
+
+
+
+
