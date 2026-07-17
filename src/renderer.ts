@@ -38,12 +38,19 @@ startButton?.addEventListener('click', () => {
   }
   else if (selectedActivity) {
     const details = activityDetails?.value.trim();
+
+    const activityData = {
+      activity: selectedActivity,
+      details: details
+    };
+    window.discordActivity.start(activityData);
+
     console.log(`Starting activity: ${selectedActivity}`);
     isRunning = true;
     startButton.textContent = 'Stop Activity';
     activityStatus!.textContent = details     
     ? `Currently running: ${selectedActivity}: ${details}`
-    : `Currently running: ${selectedActivity}`;;
+    : `Currently running: ${selectedActivity}`;
     
     // Here you can add the logic to start the selected activity
   } 

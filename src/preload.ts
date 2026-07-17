@@ -1,2 +1,13 @@
-// See the Electron documentation for details on how to use preload scripts:
-// https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
+import { contextBridge /*expose functions safley*/ , ipcRenderer/*send the messeges to main*/
+} from 'electron';
+
+interface ActivityData {
+  activity: string;
+  details?: string;
+}
+
+contextBridge.exposeInMainWorld('discordActivity', {
+  start: (activityData: ActivityData) => {
+    ipcRenderer.send('start-discord-activity', activityData);
+  },
+});
