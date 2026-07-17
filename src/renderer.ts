@@ -27,6 +27,7 @@ let isRunning = false;
 const activityTimer = document.querySelector('#activity-timer');
 let timerInterval: ReturnType<typeof setInterval> | null = null;
 
+const activityDetails = document.querySelector<HTMLInputElement>('#activity-details');
 
 startButton?.addEventListener('click', () => {
   if (stopButton == startButton && isRunning) {
@@ -36,10 +37,13 @@ startButton?.addEventListener('click', () => {
     activityStatus!.textContent = 'No activity is running';
   }
   else if (selectedActivity) {
+    const details = activityDetails?.value.trim();
     console.log(`Starting activity: ${selectedActivity}`);
     isRunning = true;
     startButton.textContent = 'Stop Activity';
-    activityStatus!.textContent = `Currently running: ${selectedActivity}`;
+    activityStatus!.textContent = details     
+    ? `Currently running: ${selectedActivity}: ${details}`
+    : `Currently running: ${selectedActivity}`;;
     
     // Here you can add the logic to start the selected activity
   } 
@@ -75,8 +79,4 @@ startButton?.addEventListener('click', () => {
   }
 
 });
-
-
-
-
 
