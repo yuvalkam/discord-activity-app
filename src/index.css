@@ -113,3 +113,12 @@ h2 {
   margin-top: 3rem;
   font-size: 1.2rem;
 }
+
+#activity-timer {
+
+  margin-top: 1rem;
+  font-size: 2.0rem;
+  font-weight: bold;
+  color: #8a84df;
+  font-family: 'Courier New', Courier, monospace;
+}
