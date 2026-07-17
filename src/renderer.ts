@@ -24,6 +24,10 @@ const activityStatus = document.querySelector('#activity-status');
 let stopButton : Element | null = null
 let isRunning = false;
 
+const activityTimer = document.querySelector('#activity-timer');
+let timerInterval: ReturnType<typeof setInterval> | null = null;
+
+
 startButton?.addEventListener('click', () => {
   if (stopButton == startButton && isRunning) {
     console.log(`Stopping activity: ${selectedActivity}`);
@@ -44,32 +48,32 @@ startButton?.addEventListener('click', () => {
   }
   stopButton = startButton;
 
-const activityTimer = document.querySelector('#activity-timer');
-let timerInterval: ReturnType<typeof setInterval> | null = null;
-let seconds = 0;
-let minutes = 0;
-let hours = 0;
-if(isRunning) {
-  timerInterval = setInterval(() => {
-        seconds++;
-        if (seconds >= 60) {
-          minutes++;
-          seconds = 0;
-        }
-        if (minutes >= 60) {
-          hours++;
-          minutes = 0;
-        }
-        if (!isRunning) {
-          return;
-        }
-        activityTimer!.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-      }, 1000);
-}
-else if (!isRunning) {
-  activityTimer!.textContent = '00:00:00';
-  timerInterval && clearInterval(timerInterval);
-}
+  let seconds = 0;
+  let minutes = 0;
+  let hours = 0;
+  if(isRunning) {
+    if (!timerInterval) {
+    timerInterval = setInterval(() => {
+          seconds++;
+          if (seconds >= 60) {
+            minutes++;
+            seconds = 0;
+          }
+          if (minutes >= 60) {
+            hours++;
+            minutes = 0;
+          }
+          if (!isRunning) {
+            timerInterval && clearInterval(timerInterval);
+            timerInterval = null;
+            activityTimer!.textContent = '00:00:00';
+            return;
+          }
+          activityTimer!.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
+    }
+  }
+
 });
 
 
