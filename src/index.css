@@ -1,10 +1,11 @@
-body {
+* {
+  box-sizing: border-box;
+}
 
-  /* max height screen*/
+body {
   min-height: 100vh;
-  /* default margin and padding on site */
   margin: 0;
-  padding: 2rem;
+  padding: 2rem 1rem;
 
   font-family:
     -apple-system,
@@ -14,152 +15,268 @@ body {
     Helvetica,
     Arial,
     sans-serif;
+
+  color: #f5f5f7;
+  background:
+    radial-gradient(circle at top, #2d2950 0%, #18181f 45%, #101014 100%);
 }
 
 main {
-  /* max width 38rem and margin auto  is for save the space */
-  max-width: 38rem;
-  margin: auto;
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
 }
 
 h1 {
-  margin-bottom: 2rem;
+  margin: 0 0 1rem;
   text-align: center;
-  font-size: 3.5rem;
+  font-size: clamp(2.4rem, 8vw, 3.5rem); /* scales between 2.4rem and 3.5rem based on viewport width */
+  line-height: 1.1;
 }
 
 h2 {
-  margin-bottom: 1rem;
+  margin: 0 0 1rem;
   text-align: center;
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  color: #d7d5e8;
 }
 
-.activity-container {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+/* Activity cards */
 
-  gap: 1.5rem;
-  margin-top: 5rem;
+.activity-container {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 190px)); /* two columns with a minimum width of 0 and a maximum width of 190px */
+  justify-content: center;
+  gap: 1.25rem;
+  margin-top: 3rem;
 }
 
 .activity {
-  width: 190px;
-  height: 100px;
+  min-height: 110px;
+  padding: 1rem;
 
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.6rem;
 
-  gap: 0.5rem;
+  color: #ffffff;
+  background: linear-gradient(145deg, #8a84df, #7069cb);
 
-  background-color: #8a84df;
-  border: 1px solid #4d4e50;
-  border-radius: 12px;
+  border: 2px solid transparent;
+  border-radius: 16px;
 
-  font-size: 1.4rem;
-  /* cursor is for indicating interactive elements */
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+
+  font-family: inherit;
+  font-size: 1.3rem;
+
   cursor: pointer;
+
   transition:
     transform 0.2s ease,
-    background-color 0.2s ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-/* hover is for when the user hovers over the element he is changed */
+
 .activity:hover {
-  background-color: #9b95eb;
-  /* transform is for moving the element up by 4px */
-  transform: translateY(-4px);
+  transform: translateY(-5px);
+
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.35),
+    0 0 18px rgba(138, 132, 223, 0.25);
 }
 
-.activity-icon {
-  font-size: 2rem;
+.activity:active { 
+  transform: translateY(-1px) scale(0.98); /* slight scale down on click for a pressed effect */
 }
 
-.activity-name {
-  font-weight: 600;
+.activity:focus-visible { /* focus-visible pseudo-class for accessibility */
+  outline: 3px solid rgba(255, 255, 255, 0.85);
+  outline-offset: 4px;
 }
 
 .activity.selected {
-  border: 3px solid white;
+  border-color: #ffffff;
+
+  background: linear-gradient(145deg, #9c96ed, #7d76d8);
+
+  box-shadow:
+    0 0 0 4px rgba(138, 132, 223, 0.25),
+    0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
+.activity-icon {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.activity-name {
+  font-weight: 650;
+}
+
+/* Details input */
+
+label[for="activity-details"] {
+  display: block;
+  margin-top: 2.5rem;
+  margin-bottom: 0.6rem;
+
+  color: #dedceb;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#activity-details {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.9rem 1rem;
+
+  color: #ffffff;
+  background-color: rgba(44, 44, 52, 0.9);
+
+  border: 2px solid #4d4e5a;
+  border-radius: 12px;
+  outline: none;
+
+  font-family: inherit;
+  font-size: 1rem;
+
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.18); /* subtle inner shadow for depth */
+
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#activity-details:hover {
+  border-color: #686978;
+}
+
+#activity-details:focus {
+  background-color: #30303a;
+  border-color: #8a84df;
+
+  box-shadow:
+    0 0 0 4px rgba(138, 132, 223, 0.18),
+    inset 0 2px 5px rgba(0, 0, 0, 0.18);
+}
+
+#activity-details::placeholder {
+  color: #9999a5;
+}
+
+/* Start button */
 
 #start-box {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-top: -2.5rem;
+  margin-top: 2rem;
 }
 
 #start-activity {
-  margin-top: 2rem;
-  padding: 1rem 2rem;
-  font-size: 1.2rem; 
-  background-color: #000000;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-#start-activity:hover {
-  background-color: #0d5b10;
-}
-
-#activity-status {
-  text-align: center;
-  margin-top: 3rem;
-  font-size: 1.2rem;
-}
-
-#activity-timer {
-
-  margin-top: 1rem;
-  font-size: 2.0rem;
-  font-weight: bold;
-  color: #8a84df;
-  font-family: 'Courier New', Courier, monospace;
-}
-
-/* Activity details */
-
-#activity-details {
-  width: 100%;
-  margin-top: 2rem;
-  padding: 0.9rem 1rem;
-  font-size: 1rem;
-  /* inherit is for inheriting the font family from the parent element */
-  font-family: inherit;
+  min-width: 180px;
+  padding: 0.95rem 2rem;
 
   color: #ffffff;
-  background-color: #2c2c2c;
-  border: 2px solid #4d4e50;
-  border-radius: 10px;
-  /* outline is for removing the default focus outline */
-  outline: none;
+  background: linear-gradient(145deg, #24242b, #111116);
 
-  /* transition is for smooth transition of border color and box shadow */
+  border: 1px solid #3d3d47;
+  border-radius: 12px;
+
+  font-family: inherit;
+  font-size: 1.1rem;
+  font-weight: 650;
+
+  box-shadow: 0 7px 18px rgba(0, 0, 0, 0.3);
+
+  cursor: pointer;
+
   transition:
-    border-color 0.2s ease,
+    transform 0.2s ease,
+    background 0.2s ease,
     box-shadow 0.2s ease;
 }
 
-/* focus is for when the user focuses on the element */
-#activity-details:focus {
-  border-color: #8a84df;
-  box-shadow: 0 0 10px rgba(138, 132, 223, 0.35);
+#start-activity:hover {
+  background: linear-gradient(145deg, #19733a, #0d5528);
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 9px 22px rgba(0, 0, 0, 0.35),
+    0 0 16px rgba(25, 115, 58, 0.25);
 }
 
-#activity-details::placeholder {
-  color: #b0b0b0;
+#start-activity:active {
+  transform: translateY(0) scale(0.98);
 }
 
-label[for="activity-details"] {
-  display: block;
+#start-activity:focus-visible {
+  outline: 3px solid #8a84df;
+  outline-offset: 4px;
+}
+
+/* Status and timer */
+
+#activity-status {
+  min-height: 1.5rem;
   margin-top: 2rem;
-  margin-bottom: 0.5rem;
-  font-size: 1rem;
-  font-weight: 600;
+
+  color: #d7d5e8;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+#activity-timer {
+  margin-top: 0.75rem;
+
+  color: #a6a1f3;
+  text-align: center;
+
+  font-family: "Courier New", Courier, monospace;
+  font-size: 2rem;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+
+  text-shadow: 0 0 14px rgba(138, 132, 223, 0.35);
+}
+
+/* Mobile */
+
+@media (max-width: 500px) {
+  body {
+    padding: 1.5rem 1rem;
+  }
+
+  .activity-container {
+    grid-template-columns: 1fr;
+    margin-top: 2rem;
+  }
+
+  .activity {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  #start-activity {
+    width: 100%;
+    max-width: 320px;
+  }
+}
+
+/* Reduces animations for users who prefer less movement */
+
+@media (prefers-reduced-motion: reduce) { /* disables transitions for users who prefer reduced motion */
+  .activity,
+  #start-activity,
+  #activity-details {
+    transition: none;
+  }
 }
