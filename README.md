@@ -5,6 +5,11 @@ A desktop application built with **Electron**, **TypeScript**, and **Discord Ric
 The application enables users to select an activity, enter a custom description, track the session duration with a built-in timer, and automatically update their Discord Rich Presence.
 
 ---
+Discord Activity App UI
+
+clean app with pure HTML and CSS With framework of typescript 
+
+![Discord Activity Preview](discordapp_pic.png)
 
 # 📋 Overview
 
