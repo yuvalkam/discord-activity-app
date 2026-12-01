@@ -1,90 +1,91 @@
-import './index.css';
+﻿import './index.css';
 
-const activityButtons = document.querySelectorAll('.activity');
+function element<T extends HTMLElement>(selector: string): T {
+  const node = document.querySelector<T>(selector);
+  if (!node) throw new Error(`Missing UI element: ${selector}`);
+  return node;
+}
+const activityButtons = document.querySelectorAll<HTMLButtonElement>('.activity');
+const startButton = element<HTMLButtonElement>('#start-activity');
+const kickButton = element<HTMLButtonElement>('#start-kick');
+const channelInput = element<HTMLInputElement>('#kick-channel');
+const activityDetails = element<HTMLInputElement>('#activity-details');
+const activityStatus = element('#activity-status');
+const kickStatus = element('#kick-status');
+const activityTimer = element('#activity-timer');
+let selectedActivity = '';
+let running = false;
+let monitoring = false;
+let startedAt = 0;
+let busy = false;
 
-let activeButton: Element | null = null;
-let selectedActivity: string | null = null;
-activityButtons.forEach((button) => {
-  button.addEventListener('click', () => {
-    if (activeButton) {
-      activeButton.classList.remove('selected');
+activityButtons.forEach(button => button.addEventListener('click', () => {
+  activityButtons.forEach(item => item.classList.remove('selected'));
+  button.classList.add('selected');
+  selectedActivity = button.dataset.activity || '';
+}));
+function render() {
+  startButton.textContent = running ? 'Stop Activity' : 'Start Activity';
+  kickButton.textContent = monitoring ? 'Stop Kick Monitoring' : 'Start Kick Monitoring';
+  startButton.disabled = busy;
+  kickButton.disabled = busy;
+  channelInput.disabled = busy || monitoring;
+  if (!running) activityTimer.textContent = '00:00:00';
+}
+async function action(task: () => Promise<void>, status: HTMLElement) {
+  if (busy) return;
+  busy = true; render();
+  try { await task(); }
+  catch (error) { status.textContent = error instanceof Error ? error.message : 'The request failed.'; }
+  finally { busy = false; render(); }
+}
+function check(result: ActivityResult) {
+  if (!result.ok) throw new Error(result.error || 'Could not update Discord.');
+}
+startButton.addEventListener('click', () => void action(async () => {
+  if (running) {
+    check(await window.discordActivity.stop());
+    running = false;
+    activityStatus.textContent = 'No activity is running';
+  } else {
+    if (!selectedActivity) throw new Error('Choose an activity first.');
+    check(await window.discordActivity.start({ activity: selectedActivity, details: activityDetails.value.trim() }));
+    running = true; monitoring = false; startedAt = Date.now();
+    kickStatus.textContent = 'Kick monitoring is stopped.';
+    activityStatus.textContent = `Currently running: ${selectedActivity}`;
+  }
+}, activityStatus));
+kickButton.addEventListener('click', () => void action(async () => {
+  if (monitoring) {
+    check(await window.discordActivity.stop());
+    monitoring = false;
+    kickStatus.textContent = 'Kick monitoring is stopped.';
+  } else {
+    check(await window.discordActivity.startKick(channelInput.value));
+    running = false;
+    activityStatus.textContent = 'Focus activity paused for Kick monitoring.';
+    const status = await window.discordActivity.kickStatus();
+    monitoring = status.active; kickStatus.textContent = status.message;
+  }
+}, kickStatus));
+setInterval(() => {
+  if (running) {
+    const seconds = Math.floor((Date.now() - startedAt) / 1000);
+    activityTimer.textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+      .map(value => value.toString().padStart(2, '0')).join(':');
+  }
+}, 1000);
+async function refreshStatus() {
+  try {
+    if (!busy) {
+      const status = await window.discordActivity.kickStatus();
+      if (!busy && (status.active || monitoring)) {
+        monitoring = status.active;
+        if (monitoring) running = false;
+        kickStatus.textContent = status.message; render();
+      }
     }
-
-    activeButton = button;
-    button.classList.add('selected');
-
-    selectedActivity = button.getAttribute('data-activity');
-
-    console.log(selectedActivity);
-  });
-});
-
-const startButton = document.querySelector('#start-activity');
-const activityStatus = document.querySelector('#activity-status');
-let stopButton : Element | null = null
-let isRunning = false;
-
-const activityTimer = document.querySelector('#activity-timer');
-let timerInterval: ReturnType<typeof setInterval> | null = null;
-
-const activityDetails = document.querySelector<HTMLInputElement>('#activity-details');
-
-startButton?.addEventListener('click', () => {
-  if (stopButton == startButton && isRunning) {
-    console.log(`Stopping activity: ${selectedActivity}`);
-    isRunning = false;
-    startButton.textContent = 'Start Activity';
-    activityStatus!.textContent = 'No activity is running';
-    window.discordActivity.stop();
-  }
-  else if (selectedActivity) {
-    const details = activityDetails?.value.trim();
-
-    const activityData = {
-      activity: selectedActivity,
-      details: details
-    };
-    window.discordActivity.start(activityData);
-
-    console.log(`Starting activity: ${selectedActivity}`);
-    isRunning = true;
-    startButton.textContent = 'Stop Activity';
-    activityStatus!.textContent = details     
-    ? `Currently running: ${selectedActivity}: ${details}`
-    : `Currently running: ${selectedActivity}`;
-    
-    // Here you can add the logic to start the selected activity
-  } 
-  else {
-    console.log('No activity selected.');
-  }
-  stopButton = startButton;
-
-  let seconds = 0;
-  let minutes = 0;
-  let hours = 0;
-  if(isRunning) {
-    if (!timerInterval) {
-    timerInterval = setInterval(() => {
-          seconds++;
-          if (seconds >= 60) {
-            minutes++;
-            seconds = 0;
-          }
-          if (minutes >= 60) {
-            hours++;
-            minutes = 0;
-          }
-          if (!isRunning) {
-            timerInterval && clearInterval(timerInterval);
-            timerInterval = null;
-            activityTimer!.textContent = '00:00:00';
-            return;
-          }
-          activityTimer!.textContent = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-        }, 1000);
-    }
-  }
-
-});
-
+  } catch { /* A closing window may no longer have an IPC connection. */ }
+  setTimeout(refreshStatus, 2000);
+}
+void refreshStatus();
