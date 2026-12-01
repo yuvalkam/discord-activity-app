@@ -1,13 +1,13 @@
 import type { Configuration } from 'webpack';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 
-import { rules } from './webpack.rules';
+import { rendererRules } from './webpack.rules';
 import { plugins } from './webpack.plugins';
 
 export const rendererConfig: Configuration = {
   module: {
     rules: [
-      ...rules,
+      ...rendererRules,
       {
         test: /\.css$/,
         use: [MiniCssExtractPlugin.loader, 'css-loader'],

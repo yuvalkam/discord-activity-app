@@ -1,5 +1,17 @@
 import type { ModuleOptions } from 'webpack';
 
+// Renderer and preload compile TypeScript but must not relocate browser helpers.
+export const rendererRules: Required<ModuleOptions>['rules'] = [
+  {
+    test: /\.tsx?$/,
+    exclude: /(node_modules|\.webpack)/,
+    use: {
+      loader: 'ts-loader',
+      options: { transpileOnly: true },
+    },
+  },
+];
+
 export const rules: Required<ModuleOptions>['rules'] = [
   // Add support for native node modules
   {
@@ -10,9 +22,6 @@ export const rules: Required<ModuleOptions>['rules'] = [
   },
   {
     test: /[/\\]node_modules[/\\].+\.(m?js|node)$/,
-    // CSS helpers run in the browser (and during CSS extraction), not Node.
-    // Relocating them injects a runtime that expects Node's __dirname.
-    exclude: /[/\\]node_modules[/\\](?:css-loader|style-loader|mini-css-extract-plugin)[/\\]/,
     parser: { amd: false },
     use: {
       loader: '@vercel/webpack-asset-relocator-loader',
@@ -21,14 +30,5 @@ export const rules: Required<ModuleOptions>['rules'] = [
       },
     },
   },
-  {
-    test: /\.tsx?$/,
-    exclude: /(node_modules|\.webpack)/,
-    use: {
-      loader: 'ts-loader',
-      options: {
-        transpileOnly: true,
-      },
-    },
-  },
+  ...rendererRules,
 ];
