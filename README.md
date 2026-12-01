@@ -1,5 +1,21 @@
 # Discord Focus Activity Manager
 
+## Windows starter
+
+Install Node.js 22 or newer, open Discord desktop, then double-click **Start-App.cmd**.
+The starter installs dependencies on its first run and whenever the package files or
+Node.js version change, then runs `npm start`. The first run needs internet access.
+Keep the terminal window open while using the app; startup errors remain visible.
+
+The starter runs the code in its own project folder. It does not switch branches,
+download feature code, or configure external services. To use it with another checkout
+(including the Kick feature), copy both `Start-App.cmd` and `scripts/start-app.cjs`
+into that checkout, preserving their relative paths, or cherry-pick the starter commit.
+Future features using the project's `npm start` command need no launcher changes.
+Feature-specific environment variables must still be configured separately; launching
+`Start-App.cmd` from an existing terminal inherits that terminal's environment.
+No API keys or secrets belong in these launcher files.
+
 A desktop application built with **Electron**, **TypeScript**, and **Discord Rich Presence** that allows users to update their Discord activity with custom focus sessions.
 
 The application enables users to select an activity, enter a custom description, track the session duration with a built-in timer, and automatically update their Discord Rich Presence.
