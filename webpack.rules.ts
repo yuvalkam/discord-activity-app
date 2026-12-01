@@ -10,6 +10,9 @@ export const rules: Required<ModuleOptions>['rules'] = [
   },
   {
     test: /[/\\]node_modules[/\\].+\.(m?js|node)$/,
+    // CSS helpers run in the browser (and during CSS extraction), not Node.
+    // Relocating them injects a runtime that expects Node's __dirname.
+    exclude: /[/\\]node_modules[/\\](?:css-loader|style-loader|mini-css-extract-plugin)[/\\]/,
     parser: { amd: false },
     use: {
       loader: '@vercel/webpack-asset-relocator-loader',
