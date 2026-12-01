@@ -42,8 +42,6 @@ const createWindow = (): void => {
 
   mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
 
-  // Useful during development. Remove before the final release.
-  mainWindow.webContents.openDevTools();
 };
 
 discordClient.on('ready', () => {
