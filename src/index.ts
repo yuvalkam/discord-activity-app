@@ -2,21 +2,20 @@
 import RPC from 'discord-rpc';
 import squirrelStartup from 'electron-squirrel-startup';
 import { KickApi, KickMonitor, normalizeChannel } from './kick';
+import { DiscordPresence } from './discord-presence';
 
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
-const clientId = process.env.DISCORD_CLIENT_ID || '1527710506343731382';
-const discordClient = new RPC.Client({ transport: 'ipc' });
-let connected = false;
-const requireDiscord = () => {
-  if (!connected) throw new Error('Discord is not connected. Open Discord desktop and restart this app.');
-};
+const presence = new DiscordPresence({
+  focus: process.env.DISCORD_CLIENT_ID || '1527710506343731382',
+  kick: process.env.KICK_DISCORD_CLIENT_ID || '',
+}, () => new RPC.Client({ transport: 'ipc' }));
 const kickApi = new KickApi((url, options) => net.fetch(url, options), process.env);
 const kickMonitor = new KickMonitor(
   slug => kickApi.channel(slug),
-  presence => { requireDiscord(); return discordClient.setActivity(presence); },
-  () => { requireDiscord(); return discordClient.clearActivity(); },
+  activity => presence.publish('kick', activity),
+  () => presence.clear('kick'),
 );
 // Serialize mode changes so a late Kick response cannot overwrite a focus session.
 let commands: Promise<unknown> = Promise.resolve();
@@ -40,33 +39,36 @@ const createWindow = (): void => {
   mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
 };
 
-discordClient.on('ready', () => { connected = true; });
-discordClient.on('disconnected', () => { connected = false; });
-
 ipcMain.handle('start-discord-activity', (_event, data: ActivityData) => command(async () => {
-  requireDiscord();
   if (!data || !['studying', 'reading', 'coding', 'break'].includes(data.activity)
     || (data.details !== undefined && typeof data.details !== 'string')) {
     throw new Error('Choose a valid focus activity.');
   }
   await kickMonitor.stop();
   const state = data.details?.trim();
-  await discordClient.setActivity({
+  await presence.publish('focus', {
     details: data.activity,
     ...(state ? { state: state.length < 2 ? `${state} · Focus` : state.slice(0, 128) } : {}),
     startTimestamp: new Date(), instance: false,
   });
 }));
-ipcMain.handle('stop-discord-activity', () => command(() => kickMonitor.stop()));
+ipcMain.handle('stop-discord-activity', () => command(async () => {
+  await kickMonitor.stop();
+  await presence.clear();
+}));
 ipcMain.handle('start-kick-monitoring', (_event, channel: unknown) => command(async () => {
   const slug = normalizeChannel(channel);
-  requireDiscord();
+  presence.validate('kick');
+  await kickMonitor.stop();
+  await presence.connect('kick');
   await kickMonitor.start(slug);
 }));
 ipcMain.handle('test-kick-presence', (_event, channel: unknown) => command(async () => {
   if (app.isPackaged) throw new Error('Test presence is only available in development.');
   const slug = normalizeChannel(channel);
-  requireDiscord();
+  presence.validate('kick');
+  await kickMonitor.stop();
+  await presence.connect('kick');
   await kickMonitor.test(slug);
 }));
 ipcMain.handle('kick-monitor-status', () => ({ ...kickMonitor.status, testAvailable: !app.isPackaged }));
@@ -79,7 +81,7 @@ app.on('before-quit', event => {
   // Do not let a broken Discord IPC connection prevent the application from closing.
   const deadline = setTimeout(() => app.exit(), 3000);
   void command(() => kickMonitor.stop()).finally(() => {
-    void discordClient.destroy().catch(() => undefined).finally(() => {
+    void presence.close().catch(() => undefined).finally(() => {
       clearTimeout(deadline); app.quit();
     });
   });
@@ -90,8 +92,6 @@ app.whenReady().then(async () => {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
-  try { await discordClient.login({ clientId }); }
-  catch { console.error('Could not connect to Discord. Open Discord desktop and restart this app.'); }
 });
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

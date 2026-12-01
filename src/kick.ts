@@ -40,7 +40,7 @@ export function kickPresence(slug: string, stream: KickStream): Presence {
     details: 'Streaming on Kick',
     state: title.length < 2 ? `${title} · Kick` : Array.from(title).slice(0, 128).join(''),
     ...(stream.startedAt ? { startTimestamp: stream.startedAt } : {}),
-    buttons: [{ label: 'Watch on Kick', url: `https://kick.com/${slug}` }],
+    buttons: [{ label: 'Watch the Live', url: `https://kick.com/${slug}` }],
     instance: false,
   };
 }

@@ -46,7 +46,7 @@ test('distinguishes offline, missing channels and malformed responses', () => {
 test('builds supported presence with a direct Kick button and valid timestamp', () => {
   const presence = kickPresence('streamer', parseChannel(payload(true), 'streamer'));
   assert.equal(presence.details, 'Streaming on Kick');
-  assert.deepEqual(presence.buttons, [{ label: 'Watch on Kick', url: 'https://kick.com/streamer' }]);
+  assert.deepEqual(presence.buttons, [{ label: 'Watch the Live', url: 'https://kick.com/streamer' }]);
   assert.equal(presence.startTimestamp.toISOString(), '2026-01-01T12:00:00.000Z');
   assert.equal(kickPresence('streamer', { live: true, title: 'a'.repeat(200) }).state.length, 128);
   assert.equal(presence.type, undefined);

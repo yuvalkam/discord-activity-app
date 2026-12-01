@@ -2,7 +2,7 @@
 
 ## Kick live presence
 
-Enter your Kick channel name (or `https://kick.com/your-channel`) and select **Start Kick Monitoring**. The app checks immediately and then every 30 seconds. While live, your Discord profile activity shows **Streaming on Kick**, the stream title, the stream's start time when available, and a **Watch on Kick** button linking directly to your channel. When offline, it clears the activity and keeps waiting for your next stream. API errors clear stale presence and retry; the app displays connection or configuration errors.
+Enter your Kick channel name (or `https://kick.com/your-channel`) and select **Start Kick Monitoring**. The app checks immediately and then every 30 seconds. While live, your Discord profile activity shows **Streaming on Kick**, the stream title, the stream's start time when available, and a **Watch the Live** button linking directly to your channel. When offline, it clears the activity and keeps waiting for your next stream. API errors clear stale presence and retry; the app displays connection or configuration errors.
 
 Discord's [Streaming activity type](https://github.com/discord/discord-api-docs/blob/main/developers/events/gateway-events.mdx#activity-object) only accepts Twitch and YouTube URLs. This feature uses normal Rich Presence details and a link button; it does **not** provide the native purple Streaming badge or a native Kick account connection. The application name above the details is controlled by your Discord developer application. No Discord user token or self-bot is used.
 
@@ -18,6 +18,8 @@ $env:KICK_CLIENT_ID = 'your-kick-client-id'
 $env:KICK_CLIENT_SECRET = 'your-kick-client-secret'
 # Optional: use your own Discord developer application ID.
 $env:DISCORD_CLIENT_ID = 'your-discord-application-id'
+# Required for Kick (including test mode): a separate Discord application ID.
+$env:KICK_DISCORD_CLIENT_ID = 'your-kick-discord-application-id'
 npm start
 ```
 
@@ -25,9 +27,13 @@ Omit `DISCORD_CLIENT_ID` to use the project's existing application ID. The app o
 
 5. Enter your channel and start monitoring. Keep both apps open while streaming. Focus mode and Kick monitoring are mutually exclusive; starting one stops the other. Stopping Kick does not resume a previous focus session. Closing the app on Windows stops monitoring; on macOS use Quit to stop the background app.
 
-### Development checks
+### Separate Discord application names
 
-To check the Discord profile without broadcasting, launch with `npm start`, enter your Kick channel, and click **Test Kick Presence (not live)**. No Kick API credentials are needed. The activity displays **Streaming on Kick**, **Test mode — not live**, and your channel link. View it from another Discord account and click **Watch on Kick**. Click **Stop Test** to clear it. Starting a focus session or real monitoring also replaces the test. This development-only control is hidden and rejected in packaged builds; it does not verify Kick live detection.
+Create a separate application named **Streaming on Kick** in the [Discord Developer Portal](https://discord.com/developers/applications), then copy its public **Application ID** into `KICK_DISCORD_CLIENT_ID`. Do not use a bot token or client secret. The existing `DISCORD_CLIENT_ID` remains the focus application (defaults to the project's **focus on** ID). The same desktop app switches RPC clients and clears the previous activity when changing modes. Kick never falls back to the focus ID. Discord controls the displayed application name; the activity type remains **Playing**. No new application ID is needed for each channel.
+
+### Testing
+
+To check the Discord profile without broadcasting, launch with `npm start`, enter your Kick channel, and click **Test Kick Presence (not live)**. No Kick API credentials are needed. The activity displays **Streaming on Kick**, **Test mode — not live**, and your channel link. View it from another Discord account and click **Watch the Live**. Click **Stop Test** to clear it. Starting a focus session or real monitoring also replaces the test. This development-only control is hidden and rejected in packaged builds; it does not verify Kick live detection.
 
 ```sh
 npm run typecheck
@@ -36,7 +42,7 @@ npm test
 npm run package
 ```
 
-Tests use mocked Kick and Discord responses to cover channel validation, token renewal, live/offline transitions, errors, and stopping during a pending request. For an end-to-end check, use real Kick credentials, start a broadcast, view your profile from another Discord account, verify the **Watch on Kick** destination, and end the broadcast. Allow one polling interval for updates. This external-account check cannot be replaced by the mocked tests.
+Tests use mocked Kick and Discord responses to cover channel validation, token renewal, live/offline transitions, errors, and stopping during a pending request. For an end-to-end check, use real Kick credentials, start a broadcast, view your profile from another Discord account, verify the **Watch the Live** destination, and end the broadcast. Allow one polling interval for updates. This external-account check cannot be replaced by the mocked tests.
 
 ---
 
