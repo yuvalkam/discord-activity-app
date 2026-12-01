@@ -63,7 +63,13 @@ ipcMain.handle('start-kick-monitoring', (_event, channel: unknown) => command(as
   requireDiscord();
   await kickMonitor.start(slug);
 }));
-ipcMain.handle('kick-monitor-status', () => kickMonitor.status);
+ipcMain.handle('test-kick-presence', (_event, channel: unknown) => command(async () => {
+  if (app.isPackaged) throw new Error('Test presence is only available in development.');
+  const slug = normalizeChannel(channel);
+  requireDiscord();
+  await kickMonitor.test(slug);
+}));
+ipcMain.handle('kick-monitor-status', () => ({ ...kickMonitor.status, testAvailable: !app.isPackaged }));
 
 let quitting = false;
 app.on('before-quit', event => {

@@ -8,6 +8,7 @@ function element<T extends HTMLElement>(selector: string): T {
 const activityButtons = document.querySelectorAll<HTMLButtonElement>('.activity');
 const startButton = element<HTMLButtonElement>('#start-activity');
 const kickButton = element<HTMLButtonElement>('#start-kick');
+const testButton = element<HTMLButtonElement>('#test-kick');
 const channelInput = element<HTMLInputElement>('#kick-channel');
 const activityDetails = element<HTMLInputElement>('#activity-details');
 const activityStatus = element('#activity-status');
@@ -16,6 +17,7 @@ const activityTimer = element('#activity-timer');
 let selectedActivity = '';
 let running = false;
 let monitoring = false;
+let testing = false;
 let startedAt = 0;
 let busy = false;
 
@@ -26,7 +28,9 @@ activityButtons.forEach(button => button.addEventListener('click', () => {
 }));
 function render() {
   startButton.textContent = running ? 'Stop Activity' : 'Start Activity';
-  kickButton.textContent = monitoring ? 'Stop Kick Monitoring' : 'Start Kick Monitoring';
+  kickButton.textContent = monitoring && !testing ? 'Stop Kick Monitoring' : 'Start Kick Monitoring';
+  testButton.textContent = testing ? 'Stop Test' : 'Test Kick Presence (not live)';
+  testButton.disabled = busy;
   startButton.disabled = busy;
   kickButton.disabled = busy;
   channelInput.disabled = busy || monitoring;
@@ -50,13 +54,13 @@ startButton.addEventListener('click', () => void action(async () => {
   } else {
     if (!selectedActivity) throw new Error('Choose an activity first.');
     check(await window.discordActivity.start({ activity: selectedActivity, details: activityDetails.value.trim() }));
-    running = true; monitoring = false; startedAt = Date.now();
+    running = true; monitoring = false; testing = false; startedAt = Date.now();
     kickStatus.textContent = 'Kick monitoring is stopped.';
     activityStatus.textContent = `Currently running: ${selectedActivity}`;
   }
 }, activityStatus));
 kickButton.addEventListener('click', () => void action(async () => {
-  if (monitoring) {
+  if (monitoring && !testing) {
     check(await window.discordActivity.stop());
     monitoring = false;
     kickStatus.textContent = 'Kick monitoring is stopped.';
@@ -65,7 +69,21 @@ kickButton.addEventListener('click', () => void action(async () => {
     running = false;
     activityStatus.textContent = 'Focus activity paused for Kick monitoring.';
     const status = await window.discordActivity.kickStatus();
-    monitoring = status.active; kickStatus.textContent = status.message;
+    monitoring = status.active; testing = !!status.testMode; kickStatus.textContent = status.message;
+  }
+}, kickStatus));
+testButton.addEventListener('click', () => void action(async () => {
+  if (testing) {
+    check(await window.discordActivity.stop());
+    testing = false; monitoring = false;
+    kickStatus.textContent = 'Test stopped. Discord activity cleared.';
+  } else {
+    check(await window.discordActivity.testKick(channelInput.value));
+    running = false;
+    activityStatus.textContent = 'Focus activity stopped for the Discord presence test.';
+    const status = await window.discordActivity.kickStatus();
+    monitoring = status.active; testing = !!status.testMode;
+    kickStatus.textContent = status.message;
   }
 }, kickStatus));
 setInterval(() => {
@@ -79,8 +97,10 @@ async function refreshStatus() {
   try {
     if (!busy) {
       const status = await window.discordActivity.kickStatus();
+      testButton.hidden = !status.testAvailable;
       if (!busy && (status.active || monitoring)) {
         monitoring = status.active;
+        testing = !!status.testMode;
         if (monitoring) running = false;
         kickStatus.textContent = status.message; render();
       }

@@ -10,6 +10,7 @@ interface Window {
     start: (data: ActivityData) => Promise<ActivityResult>;
     stop: () => Promise<ActivityResult>;
     startKick: (channel: string) => Promise<ActivityResult>;
-    kickStatus: () => Promise<{ active: boolean; message: string }>;
+    testKick: (channel: string) => Promise<ActivityResult>;
+    kickStatus: () => Promise<{ active: boolean; message: string; testMode?: boolean; testAvailable: boolean }>;
   };
 }

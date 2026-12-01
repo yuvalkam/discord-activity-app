@@ -103,7 +103,7 @@ export class KickApi {
   }
 }
 
-export interface MonitorStatus { active: boolean; message: string }
+export interface MonitorStatus { active: boolean; message: string; testMode?: boolean }
 
 export class KickMonitor {
   status: MonitorStatus = { active: false, message: 'Kick monitoring is stopped.' };
@@ -119,6 +119,15 @@ export class KickMonitor {
     this.status = { active: true, message: 'Checking Kick…' };
     this.poll(slug, this.generation);
     await this.pending;
+  }
+
+  async test(slug: string): Promise<void> {
+    await this.stop();
+    await this.publish(kickPresence(slug, {
+      live: true, title: 'Test mode — not live', startedAt: new Date(),
+    }));
+    this.status = { active: true, testMode: true,
+      message: `Test mode — not live. Showing kick.com/${slug} on Discord. Click Stop Test when finished.` };
   }
 
   async stop(): Promise<void> {

@@ -12,6 +12,23 @@ const { normalizeChannel, parseChannel, kickPresence, KickApi, KickMonitor } = s
 const payload = live => ({ data: [{ slug: 'streamer', stream_title: 'Hello world',
   stream: { is_live: live, start_time: '2026-01-01T12:00:00Z' } }] });
 
+test('presence test publishes a marked preview without Kick API calls and can be stopped', async () => {
+  let reads = 0;
+  const events = [];
+  const monitor = new KickMonitor(async () => { reads++; throw Error('Must not call Kick'); },
+    async presence => { events.push(presence); }, async () => { events.push('clear'); });
+  try {
+    await monitor.test('streamer');
+    assert.equal(reads, 0);
+    assert.equal(monitor.status.testMode, true);
+    assert.equal(events[1].state, 'Test mode — not live');
+    assert.equal(events[1].buttons[0].url, 'https://kick.com/streamer');
+  } finally { await monitor.stop(); }
+  assert.equal(events.at(-1), 'clear');
+  assert.equal(monitor.status.active, false);
+  assert.equal(monitor.status.testMode, undefined);
+});
+
 test('normalizes Kick names and rejects foreign URLs and extra paths', () => {
   assert.equal(normalizeChannel(' https://kick.com/Streamer/ '), 'streamer');
   assert.equal(normalizeChannel('Streamer'), 'streamer');

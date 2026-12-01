@@ -27,6 +27,8 @@ Omit `DISCORD_CLIENT_ID` to use the project's existing application ID. The app o
 
 ### Development checks
 
+To check the Discord profile without broadcasting, launch with `npm start`, enter your Kick channel, and click **Test Kick Presence (not live)**. No Kick API credentials are needed. The activity displays **Streaming on Kick**, **Test mode — not live**, and your channel link. View it from another Discord account and click **Watch on Kick**. Click **Stop Test** to clear it. Starting a focus session or real monitoring also replaces the test. This development-only control is hidden and rejected in packaged builds; it does not verify Kick live detection.
+
 ```sh
 npm run typecheck
 npm run lint

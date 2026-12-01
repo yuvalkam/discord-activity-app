@@ -9,6 +9,7 @@
 #kick-channel { width: 100%; padding: .9rem; border: 1px solid #718472; border-radius: 8px; background: #111a12; color: white; font: inherit; }
 #start-kick { margin-top: 1rem; padding: .9rem 1.2rem; border: 0; border-radius: 8px; background: #53fc18; color: #102008; font: inherit; font-weight: 650; cursor: pointer; }
 button:disabled { opacity: .6; cursor: wait; }
+#test-kick { margin: 1rem 0 0 .5rem; padding: .9rem 1.2rem; border: 1px solid #a6a1f3; border-radius: 8px; background: #24242b; color: white; font: inherit; cursor: pointer; }
 #kick-channel:focus-visible, #start-kick:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 
 body {
