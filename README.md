@@ -18,7 +18,7 @@ $env:KICK_CLIENT_ID = 'your-kick-client-id'
 $env:KICK_CLIENT_SECRET = 'your-kick-client-secret'
 # Optional: use your own Discord developer application ID.
 $env:DISCORD_CLIENT_ID = 'your-discord-application-id'
-# Required for Kick (including test mode): a separate Discord application ID.
+# Optional: override the project's Streaming on Kick application ID.
 $env:KICK_DISCORD_CLIENT_ID = 'your-kick-discord-application-id'
 npm start
 ```
@@ -29,7 +29,7 @@ Omit `DISCORD_CLIENT_ID` to use the project's existing application ID. The app o
 
 ### Separate Discord application names
 
-Create a separate application named **Streaming on Kick** in the [Discord Developer Portal](https://discord.com/developers/applications), then copy its public **Application ID** into `KICK_DISCORD_CLIENT_ID`. Do not use a bot token or client secret. The existing `DISCORD_CLIENT_ID` remains the focus application (defaults to the project's **focus on** ID). The same desktop app switches RPC clients and clears the previous activity when changing modes. Kick never falls back to the focus ID. Discord controls the displayed application name; the activity type remains **Playing**. No new application ID is needed for each channel.
+Kick defaults to the project's **Streaming on Kick** application (`1577396948724482312`); no Discord environment variable is needed for normal use or test mode. To use your own application, create it in the [Discord Developer Portal](https://discord.com/developers/applications) and set its public **Application ID** in `KICK_DISCORD_CLIENT_ID`. Do not use a bot token or client secret. The existing `DISCORD_CLIENT_ID` remains the focus application (defaults to the project's **focus on** ID). The same desktop app switches RPC clients and clears the previous activity when changing modes. Kick never falls back to the focus ID. Discord controls the displayed application name; the activity type remains **Playing**. No new application ID is needed for each channel.
 
 ### Testing
 

@@ -9,7 +9,7 @@ declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
 const presence = new DiscordPresence({
   focus: process.env.DISCORD_CLIENT_ID || '1527710506343731382',
-  kick: process.env.KICK_DISCORD_CLIENT_ID || '',
+  kick: process.env.KICK_DISCORD_CLIENT_ID || '1577396948724482312',
 }, () => new RPC.Client({ transport: 'ipc' }));
 const kickApi = new KickApi((url, options) => net.fetch(url, options), process.env);
 const kickMonitor = new KickMonitor(
