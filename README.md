@@ -1,5 +1,43 @@
 # Discord Focus Activity Manager
 
+## Kick live presence
+
+Enter your Kick channel name (or `https://kick.com/your-channel`) and select **Start Kick Monitoring**. The app checks immediately and then every 30 seconds. While live, your Discord profile activity shows **Streaming on Kick**, the stream title, the stream's start time when available, and a **Watch on Kick** button linking directly to your channel. When offline, it clears the activity and keeps waiting for your next stream. API errors clear stale presence and retry; the app displays connection or configuration errors.
+
+Discord's [Streaming activity type](https://github.com/discord/discord-api-docs/blob/main/developers/events/gateway-events.mdx#activity-object) only accepts Twitch and YouTube URLs. This feature uses normal Rich Presence details and a link button; it does **not** provide the native purple Streaming badge or a native Kick account connection. The application name above the details is controlled by your Discord developer application. No Discord user token or self-bot is used.
+
+### Setup (Windows / PowerShell)
+
+1. Install Node.js 22 or newer and run `npm ci` in this repository.
+2. Open Discord desktop and enable activity sharing in Discord's privacy settings.
+3. Create your own app in [Kick Developer settings](https://kick.com/settings/developer). Obtain its client ID and client secret following the [Kick setup documentation](https://docs.kick.com/getting-started/kick-apps-setup).
+4. Set the following environment variables in the same PowerShell window used to launch the app (replace placeholders locally):
+
+```powershell
+$env:KICK_CLIENT_ID = 'your-kick-client-id'
+$env:KICK_CLIENT_SECRET = 'your-kick-client-secret'
+# Optional: use your own Discord developer application ID.
+$env:DISCORD_CLIENT_ID = 'your-discord-application-id'
+npm start
+```
+
+Omit `DISCORD_CLIENT_ID` to use the project's existing application ID. The app obtains and renews a Kick app access token with the [client credentials flow](https://docs.kick.com/getting-started/generating-tokens-oauth2-flow). Alternatively, set `KICK_ACCESS_TOKEN` to an existing app token (or user token with `channel:read`); this takes precedence and must be replaced manually when it expires. Authentication and [channel requests](https://docs.kick.com/apis/channels) run only in the Electron main process. Credentials are not saved by the app. Do not commit them or bundle a shared client secret into a distributed executable. This setup is intended for users supplying their own Kick developer credentials. `.env` files are not loaded automatically.
+
+5. Enter your channel and start monitoring. Keep both apps open while streaming. Focus mode and Kick monitoring are mutually exclusive; starting one stops the other. Stopping Kick does not resume a previous focus session. Closing the app on Windows stops monitoring; on macOS use Quit to stop the background app.
+
+### Development checks
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run package
+```
+
+Tests use mocked Kick and Discord responses to cover channel validation, token renewal, live/offline transitions, errors, and stopping during a pending request. For an end-to-end check, use real Kick credentials, start a broadcast, view your profile from another Discord account, verify the **Watch on Kick** destination, and end the broadcast. Allow one polling interval for updates. This external-account check cannot be replaced by the mocked tests.
+
+---
+
 A desktop application built with **Electron**, **TypeScript**, and **Discord Rich Presence** that allows users to update their Discord activity with custom focus sessions.
 
 The application enables users to select an activity, enter a custom description, track the session duration with a built-in timer, and automatically update their Discord Rich Presence.

@@ -1,13 +1,15 @@
-declare module '*.css';
-
-interface ActivityData {
-  activity: string;
-  details?: string;
+﻿declare module '*.css';
+interface ActivityData { activity: string; details?: string }
+declare module 'electron-squirrel-startup' {
+  const startup: boolean;
+  export default startup;
 }
-
+interface ActivityResult { ok: boolean; error?: string }
 interface Window {
   discordActivity: {
-    start: (activityData: ActivityData) => void;
-    stop: () => void;
+    start: (data: ActivityData) => Promise<ActivityResult>;
+    stop: () => Promise<ActivityResult>;
+    startKick: (channel: string) => Promise<ActivityResult>;
+    kickStatus: () => Promise<{ active: boolean; message: string }>;
   };
 }

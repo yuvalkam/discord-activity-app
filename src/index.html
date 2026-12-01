@@ -13,6 +13,15 @@
   <body>
     <main>
       <h1>Discord Activity</h1>
+      <section class="kick-panel" aria-labelledby="kick-heading">
+        <h2 id="kick-heading">Go live on Kick</h2>
+        <p>Automatically show “Streaming on Kick” with a Watch on Kick button while your channel is live.</p>
+        <label for="kick-channel">Your Kick channel name or URL</label>
+        <input id="kick-channel" type="text" placeholder="https://kick.com/your-channel" autocomplete="off" spellcheck="false" />
+        <button id="start-kick" type="button">Start Kick Monitoring</button>
+        <p id="kick-status" role="status">Kick monitoring is stopped.</p>
+        <small>Requires Kick API credentials (see README) and Discord desktop. Checks every 30 seconds. Discord’s native purple Streaming badge supports Twitch and YouTube only.</small>
+      </section>
       <h2>Choose activity:</h2>
 
       <section class="activity-container">
@@ -44,7 +53,7 @@
         placeholder="example: Reading 'The Great Gatsby'" 
       />
 
-      <p id="activity-status">No activity is running</p>
+      <p id="activity-status" role="status">No activity is running</p>
       <div id="start-box">
         <button id="start-activity" type="button">
           Start Activity

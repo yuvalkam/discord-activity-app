@@ -1,109 +1,92 @@
-import { app, BrowserWindow, ipcMain } from 'electron';
+﻿import { app, BrowserWindow, ipcMain, net } from 'electron';
 import RPC from 'discord-rpc';
+import squirrelStartup from 'electron-squirrel-startup';
+import { KickApi, KickMonitor, normalizeChannel } from './kick';
 
-// Electron Forge generates these paths during the build.
 declare const MAIN_WINDOW_WEBPACK_ENTRY: string;
 declare const MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY: string;
 
-interface ActivityData {
-  activity: string;
-  details?: string;
+const clientId = process.env.DISCORD_CLIENT_ID || '1527710506343731382';
+const discordClient = new RPC.Client({ transport: 'ipc' });
+let connected = false;
+const requireDiscord = () => {
+  if (!connected) throw new Error('Discord is not connected. Open Discord desktop and restart this app.');
+};
+const kickApi = new KickApi((url, options) => net.fetch(url, options), process.env);
+const kickMonitor = new KickMonitor(
+  slug => kickApi.channel(slug),
+  presence => { requireDiscord(); return discordClient.setActivity(presence); },
+  () => { requireDiscord(); return discordClient.clearActivity(); },
+);
+// Serialize mode changes so a late Kick response cannot overwrite a focus session.
+let commands: Promise<unknown> = Promise.resolve();
+function command(task: () => Promise<void>) {
+  const result = commands.then(task).then(() => ({ ok: true }),
+    (error: Error) => ({ ok: false, error: error.message }));
+  commands = result;
+  return result;
 }
 
-const clientId = '1527710506343731382';
-
-const discordClient = new RPC.Client({
-  transport: 'ipc',
-});
-
-// Handle creating/removing shortcuts on Windows.
-if (require('electron-squirrel-startup')) {
-  app.quit();
-}
+if (squirrelStartup) app.quit();
 
 const createWindow = (): void => {
   const mainWindow = new BrowserWindow({
-    height: 600,
-    width: 800,
-
+    height: 850, width: 800,
     webPreferences: {
       preload: MAIN_WINDOW_PRELOAD_WEBPACK_ENTRY,
-
-      // Needed because the generated preload bundle uses Node features.
-      sandbox: false,
-
-      // Keeps preload and renderer in separate contexts.
-      contextIsolation: true,
-
-      // Prevents the renderer from accessing Node.js directly.
-      nodeIntegration: false,
+      sandbox: false, contextIsolation: true, nodeIntegration: false,
     },
   });
-
   mainWindow.loadURL(MAIN_WINDOW_WEBPACK_ENTRY);
-
-  // Useful during development. Remove before the final release.
-  mainWindow.webContents.openDevTools();
 };
 
-discordClient.on('ready', () => {
-  console.log('Discord RPC is ready');
-});
+discordClient.on('ready', () => { connected = true; });
+discordClient.on('disconnected', () => { connected = false; });
 
-ipcMain.on(
-  'start-discord-activity',
-  async (_event, activityData: ActivityData) => {
-    try {
-      await discordClient.setActivity({
-        details: activityData.activity,
-        state: activityData.details || '',
-        startTimestamp: new Date(),
-
-        // This activity is not a multiplayer room users can join.
-        instance: false,
-      });
-
-      console.log('Received activity data:', activityData);
-    } catch (error) {
-      console.error('Failed to set Discord activity:', error);
-    }
-  },
-);
-
-ipcMain.on('stop-discord-activity', async () => {
-  try {
-    await discordClient.clearActivity();
-    console.log('Discord activity cleared');
-  } catch (error) {
-    console.error('Failed to clear Discord activity:', error);
+ipcMain.handle('start-discord-activity', (_event, data: ActivityData) => command(async () => {
+  requireDiscord();
+  if (!data || !['studying', 'reading', 'coding', 'break'].includes(data.activity)
+    || (data.details !== undefined && typeof data.details !== 'string')) {
+    throw new Error('Choose a valid focus activity.');
   }
+  await kickMonitor.stop();
+  const state = data.details?.trim();
+  await discordClient.setActivity({
+    details: data.activity,
+    ...(state ? { state: state.length < 2 ? `${state} · Focus` : state.slice(0, 128) } : {}),
+    startTimestamp: new Date(), instance: false,
+  });
+}));
+ipcMain.handle('stop-discord-activity', () => command(() => kickMonitor.stop()));
+ipcMain.handle('start-kick-monitoring', (_event, channel: unknown) => command(async () => {
+  const slug = normalizeChannel(channel);
+  requireDiscord();
+  await kickMonitor.start(slug);
+}));
+ipcMain.handle('kick-monitor-status', () => kickMonitor.status);
+
+let quitting = false;
+app.on('before-quit', event => {
+  if (quitting) return;
+  event.preventDefault();
+  quitting = true;
+  // Do not let a broken Discord IPC connection prevent the application from closing.
+  const deadline = setTimeout(() => app.exit(), 3000);
+  void command(() => kickMonitor.stop()).finally(() => {
+    void discordClient.destroy().catch(() => undefined).finally(() => {
+      clearTimeout(deadline); app.quit();
+    });
+  });
 });
 
 app.whenReady().then(async () => {
   createWindow();
-
-  try {
-    await discordClient.login({
-      clientId,
-    });
-
-    console.log('Connected to Discord');
-  } catch (error) {
-    console.error('Failed to connect to Discord:', error);
-  }
-
   app.on('activate', () => {
-    // On macOS, recreate the window if the dock icon is clicked
-    // and no windows are currently open.
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-    }
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });
+  try { await discordClient.login({ clientId }); }
+  catch { console.error('Could not connect to Discord. Open Discord desktop and restart this app.'); }
 });
-
 app.on('window-all-closed', () => {
-  // On macOS, applications commonly stay open until Cmd + Q.
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
+  if (process.platform !== 'darwin') app.quit();
 });
